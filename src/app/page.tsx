@@ -1,52 +1,92 @@
 'use client'
 import { useState } from 'react';
-import Timer from '@/app/ui/timer'
-import SetTimer from '@/app/ui/SetTimer'
+import { Timer, SetTimer, ProgressRing, QuickChart, Button } from '@/app/ui'
 import styles from '@/app/ui/timer.module.css'
+import { clsx } from "clsx";
 
 export default function Home() {
 
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
+  const [isQuickChart, setIsQuickChart] = useState<boolean>(false);
   const [timerValue, setTimerValue] = useState<{
     taskName: string
+    rounds: number
     pomoTime: number
     breakTime: number
+    taskId: number
   }>({
     taskName: '',
+    rounds: 1,
     pomoTime: 0,
     breakTime: 0,
+    taskId: 0
   });
 
-
-  const handleSubmit = (value: { taskName: string; pomoTime: number; breakTime: number }) => {
-    console.log('Task Name:', value.taskName);
-    console.log('Timer:', value.pomoTime);
-
+  const [progress, setProgress] = useState(0); // 0 to 1
+  const [isSessionSate, setSessionState] = useState({ isActive: false, isBreak: false }); // 0 to 1
+  const handleSubmit = (value: { taskName: string; rounds: number; pomoTime: number; breakTime: number; taskId: number }) => {
     setTimerValue(value)
     setIsDialogOpen(false);
   };
 
+  const taskLabel = timerValue?.taskName + ' is in progress...'
+  const backgroundCircularColor = isSessionSate.isActive && isSessionSate.isBreak ? 'white' : 'none';
+
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-[10px] row-start-2 items-center">
-        <svg className={styles.progressring} width="300" height="300">
-          <circle className={styles.ringbg} cx="150" cy="150" r="140" />
-          <circle className={styles.ringprogress} cx="150" cy="150" r="140" />
-        </svg>
-        <button
-          onClick={() => setIsDialogOpen(true)}
-          className={`${styles.button} ${styles.secondary} rounded-full border border-solid border-transparent transition-colors flex items-center justify-center text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5`}
-        >
-          <SettingsIcon />
-          Set Timer
-        </button>
-        <Timer value={timerValue} onSessionEnd={() => console.log("Pomodoro Ends")} onBreakEnd={() => console.log("Breaks End")} />
+    <div className="grid grid-rows-[auto_1fr_auto] items-center justify-items-center min-h-screen p-8 pb-20 gap-4 sm:px-20 font-[family-name:var(--font-geist-sans)]">
+
+      <div>
+        <Button
+          className={styles.lightCol}
+          onClick={() => setIsQuickChart(true)}
+          label=""
+          img={{ path: 'graphic-bw.svg', height: 28, width: 28 }}
+          round
+        />
+      </div>
+      <main className="flex flex-col items-center gap-4 row-start-2">
+
+        {isSessionSate.isActive && timerValue?.taskName ?
+          <div className={`${styles.flip} text-lg text-white mb-2 text-[30px] `}>
+            {taskLabel && [...taskLabel].map((x, i) => (
+              <span key={i} style={{ '--i': i + 1 } as React.CSSProperties}>
+                {x}
+              </span>
+            ))}
+          </div>
+          : ""}
+
+        {/* This div is used to wrap the absolute css value from ProgresRing */}
+        <div className="relative w-[428px] h-[428px] flex items-center justify-center">
+          <ProgressRing progress={progress} color={backgroundCircularColor} />
+
+          <div className="absolute z-30 flex flex-col items-center">
+            {!isSessionSate.isActive && (
+              <Button
+                className={clsx(styles.secondary)}
+                onClick={() => setIsDialogOpen(true)}
+                label="Set Timer"
+                icon={<SettingsIcon />}
+              />
+            )}
+            <Timer
+              value={timerValue}
+              onProgressUpdate={setProgress}
+              onSessionState={setSessionState}
+            />
+          </div>
+        </div>
 
         {isDialogOpen && (
           <SetTimer
             onSubmit={handleSubmit}
             onCancel={() => setIsDialogOpen(false)}
           />
+        )}
+
+        {isQuickChart && (
+          <QuickChart
+            onClose={() => setIsQuickChart(false)} />
         )}
       </main>
       <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">

@@ -7,7 +7,7 @@
 }
 
 .timercontainer {
-    padding: 24px;
+    /* padding: 24px; */
     border-radius: 16px;
     position: relative;
     transition: transform 0.3s ease;
@@ -19,7 +19,7 @@
 }
 
 .timerdisplay {
-    font-size: 64px;
+    font-size: 54px;
     margin: 10px 0;
 }
 
@@ -82,6 +82,23 @@
     color: #ccc;
 }
 
+.lightCol {
+    background-color: #fff;
+    color: #000;
+}
+
+.darkCol {
+    background-color: #000;
+    color: #fff;
+}
+
+.roundBtn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    padding: 0;
+  }
+
 .button:hover {
     transform: scale(1.1) rotate(2deg);
 }
@@ -90,6 +107,7 @@
     transform: scale(0.9);
     box-shadow: inset 3px 3px 6px rgba(165, 14, 14, 0.2);
 }
+
 
 
 @keyframes bounce-char {
@@ -118,27 +136,72 @@
 
 .progressring {
     position: absolute;
-    top: 0;
-    left: 0;
-    transform: rotate(-90deg);
-}
-
-.ringbg,
-.ringprogress {
-    fill: none;
-    stroke-width: 10;
-    cx: 150;
-    cy: 150;
-    r: 140;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: -1;
+    /* Behind the timer and button */
 }
 
 .ringbg {
-    stroke: #333;
+    fill: none;
+    stroke: #e0e0e0;
+    stroke-width: 6;
 }
 
 .ringprogress {
-    stroke: #3A86FF;
-    stroke-dasharray: 879.64;
-    stroke-dashoffset: 879.64;
-    transition: stroke-dashoffset 0.5s linear;
+    fill: none;
+    stroke: #ff4d4f;
+    stroke-width: 6;
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: center;
+    transition: stroke-dashoffset 1s linear;
+}
+
+.waviy {
+    white-space: pre-wrap;
+    font-size: 24px;
+}
+
+.waviy span {
+    position: relative;
+    display: inline-block;
+    animation: waviy 1s infinite;
+    animation-delay: calc(.03s * var(--i));
+
+}
+
+@keyframes waviy {
+
+    0%,
+    40%,
+    100% {
+        transform: translateY(0)
+    }
+
+    20% {
+        transform: translateY(-3px)
+    }
+}
+
+.flip {
+    white-space: pre-wrap;
+    position: relative;
+}
+
+.flip span {
+    position: relative;
+    display: inline-block;
+    color: #fff;
+    animation: flip 2s infinite;
+    animation-delay: calc(.5s * var(--i))
+}
+
+@keyframes flip {
+
+    0%,
+    80% {
+        transform: rotateY(360deg)
+    }
 }
