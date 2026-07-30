@@ -48,10 +48,10 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
 
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [autoStopTriggered, setAutoStopTriggered] = useState(false);
 
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const totalTime = timerState.isBreak ? breakTime : pomoTime;
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   // Reset remainingTime when pomoTime or breakTime changes
   useEffect(() => {
@@ -72,8 +72,7 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
 
         if (prev.isDelaying) {
           if (prev.delayRemaining <= 0) {
-            // End delay, start break
-            playAlert();
+            // End delay, start break         
 
             if (prev.isBreak) {
               return {
@@ -100,15 +99,13 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
         }
 
         if (prev.remainingTime <= 0) {
-          // clearInterval(intervalRef.current!);
           playAlert();
           const nextRound = prev.round + 1;
           const isLastRound = prev.round >= maxRounds;
-      
+
 
           if (prev.isBreak) {
-            // const nextRound = prev.round + 1;
-            const completedBreakTime = breakTime - prev.remainingTime
+            const completedBreakTime = breakTime
             return {
               ...prev,
               isRunning: nextRound < maxRounds + 1,
@@ -120,27 +117,22 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
             };
           } else {
             // Start delay before break 
-            // const nextRound = prev.round + 1;
             const isRunningNext = nextRound < maxRounds + 1
-            const completedFocus = pomoTime - prev.remainingTime;
-            // onSessionActive(isRunningNext)
+            const completedFocus = pomoTime
 
             if (isLastRound) {
               if (intervalRef.current) clearInterval(intervalRef.current);
 
-              // setAutoStopTriggered(true)
 
               return {
                 ...prev,
                 isRunning: false,
                 isBreak: false,
                 isDelaying: false,
-                isDelayBeforeBreak: false,
                 remainingTime: pomoTime,
                 delayRemaining: DELAY_DURATION,
                 round: 0,
                 completedFocusTime: completedFocus + prev.completedFocusTime,
-                // completedBreakTime: 0,
                 hasSavedEntry: false
               };
             }
@@ -189,46 +181,43 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
 
 
   useEffect(() => {
-    onSessionState({ isActive: timerState.isRunning, isBreak: timerState.isBreak})
+    onSessionState({ isActive: timerState.isRunning, isBreak: timerState.isBreak })
   }, [timerState.isRunning, timerState.isBreak, onSessionState])
 
   // Handle automatic stop side effects
   useEffect(() => {
     if (!timerState.isRunning && timerState.round === 0 && !timerState.hasSavedEntry && timerState.completedFocusTime > 0) {
-      // Indicates an automatic stop after last round
-      saveEntry(
-        timerState.completedFocusTime,
-        timerState.completedBreakTime,
-        pomoTime,
-        true
-      );
+
+      const runDuration = timerState.completedFocusTime + timerState.completedBreakTime
+      setIsSaving(true)
+
+      addEntries({ taskId, runDuration })
+        .then(() => setTimerState(prev => ({ ...prev, hasSavedEntry: true })))
+        .catch(() => setError('Failed to save session'))
+        .finally(() => setIsSaving(false))
       onProgressUpdate(0);
-      // setAutoStopTriggered(false);
     }
-  }, [/*autoStopTriggered*/, timerState.isRunning, timerState.hasSavedEntry, timerState.completedFocusTime, timerState.round, pomoTime, onProgressUpdate]);
+  }, [ timerState.isRunning, timerState.hasSavedEntry, timerState.completedFocusTime, timerState.completedBreakTime, timerState.round, pomoTime, onProgressUpdate]);
 
-  const saveEntry = async (focusTime: number, breakTime: number, currentTotal: number, isAutoStop: boolean) => {
-
-    if (taskId === 0) {
-      return;
-    }
-    setIsSaving(true);
-    setError(null);
-    try {
-      const runDuration = focusTime + breakTime + (currentTotal - timerState.remainingTime);
-      await addEntries({ taskId, runDuration });
-      setTimerState((prev) => ({ ...prev, hasSavedEntry: true }));
-    } catch {
-      setError('Failed to save session');
-    } finally {
-      setIsSaving(false);
-    }
-  };
 
   const playAlert = () => {
-    const audio = new Audio('/sounds/work-to-do.mp3');
-    audio.play().catch((err) => console.error('Audio playback failed:', err));
+    if (typeof Audio === 'undefined') return;
+    if (!audioRef.current) {
+      audioRef.current = new Audio('/sounds/alert-alarm.wav#t=0,5');
+    }
+    const audio = audioRef.current
+
+    audio.pause();
+    audio.currentTime = 0
+
+    audio.play().catch((err) => {
+      if (err.name !== 'AbortError') {
+        console.error('Audio playback failed:', err);
+      }
+    });
   };
+
+
 
   const handleStart = () => {
     if (timerState.isRunning) return; // Prevent restarting
@@ -245,26 +234,24 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
       hasSavedEntry: false
     });
     onProgressUpdate(0); // Initialize progress
-    // onSessionActive(true)
-
-    onSessionState({
-      isActive: true,
-      isBreak: false
-    })
-    // setAutoStopTriggered(false)
   };
 
   const handleStop = async () => {
 
     if (!timerState.isRunning) return;
     if (intervalRef.current) clearInterval(intervalRef.current);
-    const currentTotal = timerState.isBreak ? breakTime : pomoTime;
-    await saveEntry(
-      timerState.completedFocusTime,
-      timerState.completedBreakTime,
-      currentTotal,
-      false,
-    );
+
+    const runDuration = timerState.completedFocusTime + timerState.completedBreakTime
+
+    if (taskId === 0) {
+      return;
+    }
+
+    setIsSaving(true)
+    addEntries({ taskId, runDuration })
+      .then(() => setTimerState(prev => ({ ...prev, hasSavedEntry: true })))
+      .catch(() => setError('Failed to save session'))
+      .finally(() => setIsSaving(false))
 
     setTimerState({
       isRunning: false,
@@ -279,7 +266,7 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
       hasSavedEntry: true
     });
     onProgressUpdate(0); // Reset progress
-    // onSessionActive(false)
+
     onSessionState({
       isActive: false,
       isBreak: false
@@ -341,7 +328,7 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
         role="timer"
         aria-label="Pomodoro Timer"
       >
-        <div className={clsx(styles.waviy, timerState.isBreak ? 'text-black': '', 'text-center')}>{timerLabel && [...timerLabel].map((c, i) => (
+        <div className={clsx(styles.waviy, timerState.isBreak ? 'text-black' : '', 'text-center')}>{timerLabel && [...timerLabel].map((c, i) => (
           <span key={i} style={{ '--i': i + 1 } as React.CSSProperties}>
             {c}
           </span>
@@ -349,7 +336,7 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
         <div className={clsx(styles.timerdisplay, timerState.isBreak ? 'text-black' : '', 'text-center mb-4')} id="timer">
           {timerState.isDelaying ? timerState.delayRemaining : formattedTime}
         </div>
-        <div className={clsx(timerState.isBreak ? 'text-black': '', 'text-center mb-4' )}>
+        <div className={clsx(timerState.isBreak ? 'text-black' : '', 'text-center mb-4')}>
           Round: {timerState.round > maxRounds ? maxRounds : timerState.round}/{maxRounds}
         </div>
       </div>

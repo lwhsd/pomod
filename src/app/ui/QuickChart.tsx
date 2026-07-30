@@ -163,6 +163,18 @@ export default function QuickChart({ onClose }: QuickChartProps) {
                         </ResponsiveContainer>
                     </div>
 
+                    {/* Total Duration Display */}
+                    <div className="w-full text-center mt-4 font-semibold text-gray-700">
+                        {(() => {
+                            const totalMinutes = charData.reduce((sum: number, item: any) => sum + (item.value || 0), 0);
+                            const totalSeconds = totalMinutes * 60;
+                            const hours = Math.floor(totalSeconds / 3600);
+                            const minutes = Math.floor((totalSeconds % 3600) / 60);
+                            const seconds = totalSeconds % 60;
+                            return `Total: ${hours} hours ${minutes} minutes ${seconds} seconds`;
+                        })()}
+                    </div>
+
                 </> : ''}
 
             </div>
