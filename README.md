@@ -1,11 +1,10 @@
-# ⏳ Next.js Timer App
+# Timer App
 
-A fun little timer app built with Next.js 13+, Tailwind CSS, and some sprinkled UI magic.  
-Perfect for Pomodoro sessions, quick countdowns, or just watching circles fill up.  
+A fun little timer app built with Next.js 13+, Tailwind CSS, and minimalist UI—perfect for Pomodoro sessions and quick countdowns.
 
 ---
 
-## 🚀 What's Inside
+## What's Inside
 - **Next.js 13+ App Router** – Keeping things fresh with the latest routing.
 - **Tailwind CSS** – Styling made easy (and pretty).
 - **Custom UI Components** – Buttons, dropdowns, progress rings… you name it.
@@ -14,7 +13,7 @@ Perfect for Pomodoro sessions, quick countdowns, or just watching circles fill u
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 - [Next.js 13+](https://nextjs.org/)
 - [React 18](https://react.dev/)
 - [Tailwind CSS](https://tailwindcss.com/)
@@ -23,12 +22,12 @@ Perfect for Pomodoro sessions, quick countdowns, or just watching circles fill u
 
 ---
 
-## 📦 Getting Started
+## Getting Started
 
 1. **Clone the repo**
    ```bash
-   git clone https://github.com/your-username/your-repo-name.git
-   cd your-repo-name
+   git clone https://github.com/lwhsd/pomod.git
+   cd pomod
    ```
 
 2. **Install dependencies**
@@ -47,7 +46,7 @@ Perfect for Pomodoro sessions, quick countdowns, or just watching circles fill u
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 ```
 src/
   app/
@@ -61,22 +60,21 @@ public/              # Static assets & sounds
 
 ---
 
-## ⚙️ Configuration
+## Configuration
 - Environment variables (if needed) should go in `.env.local` (check `.env.example` if available).
 - Tailwind config is in `tailwind.config.ts`.
 - Next.js settings live in `next.config.ts`.
 
 ---
 
-## 💡 Ideas for Future
+## Ideas for Future
 - Dark mode (because why not?)
 - Multiple timer presets
 - Sync timers between devices
-- Picture-in-picture display 
 
 ---
 
-## 🖤 Credits
+## Credits
 Made with caffeine, TypeScript, and way too much fiddling with CSS animations.
 
 ---

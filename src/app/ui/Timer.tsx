@@ -5,6 +5,10 @@ import { clsx } from 'clsx';
 import { useEffect, useRef, useState, useMemo } from 'react';
 import Button from './Button';
 import { addEntries } from '../lib/data';
+import { createPortal } from 'react-dom';
+import { Snackbar } from './Snackbar';
+import { PlayIcon, PiPIcon, StopIcon, PauseIcon } from './TimerIcons';
+import { usePictureInPicture } from '../hooks/usePictureInPicture';
 
 const DEFAULT_POMO_TIME = 15 * 60; // 15 minutes in seconds
 const DEFAULT_BREAK_TIME = 5 * 60; // 5 minutes in seconds
@@ -52,6 +56,8 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const totalTime = timerState.isBreak ? breakTime : pomoTime;
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const {pipContainer, isPipActive, handlePip} = usePictureInPicture()
 
   // Reset remainingTime when pomoTime or breakTime changes
   useEffect(() => {
@@ -123,7 +129,6 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
             if (isLastRound) {
               if (intervalRef.current) clearInterval(intervalRef.current);
 
-
               return {
                 ...prev,
                 isRunning: false,
@@ -179,7 +184,6 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
     onProgressUpdate(Math.min(Math.max(progress, 0), 100)); // Clamp to [0, 100]
   }, [timerState.remainingTime, timerState.isRunning, timerState.isBreak, timerState.isDelaying, totalTime, onProgressUpdate]);
 
-
   useEffect(() => {
     onSessionState({ isActive: timerState.isRunning, isBreak: timerState.isBreak })
   }, [timerState.isRunning, timerState.isBreak, onSessionState])
@@ -188,17 +192,23 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
   useEffect(() => {
     if (!timerState.isRunning && timerState.round === 0 && !timerState.hasSavedEntry && timerState.completedFocusTime > 0) {
 
-      const runDuration = timerState.completedFocusTime + timerState.completedBreakTime
-      setIsSaving(true)
+      setError(null)
+      const runDuration = timerState.completedFocusTime + timerState.completedBreakTime;
 
-      addEntries({ taskId, runDuration })
-        .then(() => setTimerState(prev => ({ ...prev, hasSavedEntry: true })))
-        .catch(() => setError('Failed to save session'))
-        .finally(() => setIsSaving(false))
+      if (taskId !== 0) {
+        setIsSaving(true)
+        addEntries({ taskId, runDuration })
+          .then(() => setTimerState(prev => ({ ...prev, hasSavedEntry: true })))
+          .catch(() => setError('Failed to save session'))
+          .finally(() => setIsSaving(false))
+      } else {
+        setError('ID is empty. Session is not saved')
+        setTimerState(prev => ({ ...prev, hasSavedEntry: true }))
+      }
+
       onProgressUpdate(0);
     }
-  }, [ timerState.isRunning, timerState.hasSavedEntry, timerState.completedFocusTime, timerState.completedBreakTime, timerState.round, pomoTime, onProgressUpdate]);
-
+  }, [timerState.isRunning, timerState.hasSavedEntry, timerState.completedFocusTime, timerState.completedBreakTime, timerState.round, pomoTime, onProgressUpdate]);
 
   const playAlert = () => {
     if (typeof Audio === 'undefined') return;
@@ -217,8 +227,6 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
     });
   };
 
-
-
   const handleStart = () => {
     if (timerState.isRunning) return; // Prevent restarting
     setTimerState({
@@ -236,22 +244,23 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
     onProgressUpdate(0); // Initialize progress
   };
 
-  const handleStop = async () => {
+  const handleStop = () => {
 
+    setError(null)
     if (!timerState.isRunning) return;
     if (intervalRef.current) clearInterval(intervalRef.current);
 
     const runDuration = timerState.completedFocusTime + timerState.completedBreakTime
 
-    if (taskId === 0) {
-      return;
+    if (taskId !== 0) {
+      setIsSaving(true)
+      addEntries({ taskId, runDuration })
+        .then(() => setTimerState(prev => ({ ...prev, hasSavedEntry: true })))
+        .catch(() => setError('Failed to save session'))
+        .finally(() => setIsSaving(false))
+    } else {
+      setError('ID is empty. Session is not saved')
     }
-
-    setIsSaving(true)
-    addEntries({ taskId, runDuration })
-      .then(() => setTimerState(prev => ({ ...prev, hasSavedEntry: true })))
-      .catch(() => setError('Failed to save session'))
-      .finally(() => setIsSaving(false))
 
     setTimerState({
       isRunning: false,
@@ -291,7 +300,6 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
         : "It's a focus time"
     : '';
 
-
   // Memoized time formatting
   const formattedTime = useMemo(() => {
 
@@ -318,96 +326,101 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
     );
   }, [timerState.remainingTime, timerState.isDelaying, timerState.delayRemaining]);
 
-  return (
-    <div className="flex flex-col items-center">
-      <div
-        className={clsx(
-          styles.timercontainer,
-          'sm:w-96'
-        )}
-        role="timer"
-        aria-label="Pomodoro Timer"
-      >
-        <div className={clsx(styles.waviy, timerState.isBreak ? 'text-black' : '', 'text-center')}>{timerLabel && [...timerLabel].map((c, i) => (
-          <span key={i} style={{ '--i': i + 1 } as React.CSSProperties}>
-            {c}
-          </span>
-        ))}</div>
-        <div className={clsx(styles.timerdisplay, timerState.isBreak ? 'text-black' : '', 'text-center mb-4')} id="timer">
-          {timerState.isDelaying ? timerState.delayRemaining : formattedTime}
-        </div>
-        <div className={clsx(timerState.isBreak ? 'text-black' : '', 'text-center mb-4')}>
-          Round: {timerState.round > maxRounds ? maxRounds : timerState.round}/{maxRounds}
-        </div>
+  const timerStopped = !timerState.isRunning && !timerState.isBreak && !timerState.isDelaying;
+
+  const timerUI = (
+    <div
+      className={clsx(
+        styles.timercontainer,
+        'sm:w-96'
+      )}
+      role="timer"
+      aria-label="Pomodoro Timer"
+    >
+      <div className={clsx(styles.waviy, 'pip-waviy', timerState.isBreak ? 'text-black' : '', 'text-center')}>{timerLabel && [...timerLabel].map((c, i) => (
+        <span key={i} style={{ '--i': i + 1 } as React.CSSProperties}>
+          {c}
+        </span>
+      ))}</div>
+      <div className={clsx(styles.timerdisplay, 'pip-display', timerState.isBreak ? 'text-black' : '', 'text-center mb-4')} id="timer">
+        {timerState.isDelaying ? timerState.delayRemaining : formattedTime}
+      </div>
+      <div className={clsx('pip-round', timerState.isBreak ? 'text-black' : '', 'text-center mb-4')}>
+        Round: {timerState.round > maxRounds ? maxRounds : timerState.round}/{maxRounds}
       </div>
 
-      <div className="flex items-center flex-col sm:flex-row">
-        {!timerState.isRunning && !timerState.isBreak && !timerState.isDelaying ? (
-          <Button
-            className={styles.primary}
-            onClick={handleStart}
-            label="Start"
-            icon={<PlayIcon />}
-            aria-label="Start Timer"
-          />
-        ) : (
-          <>
-            <Button
-              className={styles.secondary}
-              onClick={timerState.isPaused ? handleResume : handlePause}
-              label={timerState.isPaused ? 'Resume' : 'Pause'}
-              icon={timerState.isPaused ? <PlayIcon /> : <PauseIcon />}
-              aria-label={timerState.isPaused ? 'Resume Timer' : 'Pause Timer'}
-            />
-            <Button
-              className={styles.secondary}
-              onClick={handleStop}
-              label="Stop"
-              icon={<StopIcon />}
-              aria-label="Stop Timer"
-            />
-          </>
-        )}
-      </div>
+      {isPipActive && (
+        <div className="pip-controls">
+          {!timerState.isRunning && !timerState.isBreak && !timerState.isDelaying ? (
+            <button className="pip-btn" onClick={handleStart}>
+              <PlayIcon /> Start
+            </button>
+          ) : (
+            <>
+              <button className="pip-btn" onClick={timerState.isPaused ? handleResume : handlePause}>
+                {timerState.isPaused ? <PlayIcon /> : <PauseIcon />}
+                {timerState.isPaused ? 'Resume' : 'Pause'}
+              </button>
+              <button className="pip-btn" onClick={handleStop}>
+                <StopIcon /> Stop
+              </button>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
-}
 
-function PlayIcon() {
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 20 20"
-      fill="currentColor"
-      className="size-5"
-    >
-      <path d="M6.3 2.84A1.5 1.5 0 0 0 4 4.11v11.78a1.5 1.5 0 0 0 2.3 1.27l9.344-5.891a1.5 1.5 0 0 0 0-2.538L6.3 2.841Z" />
-    </svg>
-  );
-}
+    <>
+      <div className="flex flex-col items-center">
+        {isPipActive && pipContainer ? (
+          createPortal(timerUI, pipContainer)
+        ) : (
+          !isPipActive && timerUI
+        )}
 
-function StopIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 20 20"
-      fill="currentColor"
-      className="size-5"
-    >
-      <path d="M5.25 3A2.25 2.25 0 0 0 3 5.25v9.5A2.25 2.25 0 0 0 5.25 17h9.5A2.25 2.25 0 0 0 17 14.75v-9.5A2.25 2.25 0 0 0 14.75 3h-9.5Z" />
-    </svg>
-  );
-}
+        <div className="flex items-center flex-col sm:flex-row">
+          {timerStopped ? (
+            <Button
+              className={styles.primary}
+              onClick={handleStart}
+              label="Start"
+              icon={<PlayIcon />}
+              aria-label="Start Timer"
+            />
+          ) : (
+            <>
+              <Button
+                className={styles.secondary}
+                onClick={timerState.isPaused ? handleResume : handlePause}
+                label={timerState.isPaused ? 'Resume' : 'Pause'}
+                icon={timerState.isPaused ? <PlayIcon /> : <PauseIcon />}
+                aria-label={timerState.isPaused ? 'Resume Timer' : 'Pause Timer'}
+              />
+              <Button
+                className={styles.secondary}
+                onClick={handleStop}
+                label="Stop"
+                icon={<StopIcon />}
+                aria-label="Stop Timer"
+              />
+            </>
+          )}
 
-function PauseIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 20 20"
-      fill="currentColor"
-      className="size-5"
-    >
-      <path d="M5.75 3a.75.75 0 0 0-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 0 0 .75-.75V3.75A.75.75 0 0 0 7.25 3h-1.5ZM12.75 3a.75.75 0 0 0-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 0 0 .75-.75V3.75A.75.75 0 0 0 14.25 3h-1.5Z" />
-    </svg>
+        </div>
+        {!timerStopped && (
+          <Button
+            className={styles.secondary}
+            onClick={handlePip}
+            label=""
+            icon={<PiPIcon />}
+            aria-label={isPipActive ? 'Exit Picture-in-Picture' : 'Enter Picture-in-Picture'}
+          />
+        )}
+        
+      </div>
+      {error && (<Snackbar message={error} type={'error'} onClose={()=> setError(null)}/>)}
+    </>
   );
-}
+};
