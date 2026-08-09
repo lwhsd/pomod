@@ -14,13 +14,14 @@ export default function ProgressRing({ progress, color }: ProgressRingProps) {
   const offset = circumference - normalizedProgress * circumference;
 
   return (
-    <svg className={`${Styles.progressring} absolute w-[428px] h-[428px] z-20`} viewBox="0 0 402 402">
+    <svg className={`${Styles.progressring} absolute w-[428px] h-[428px] z-20`}
+      viewBox="0 0 402 402">
       <circle
         className={Styles.ringbg}
         cx="201" /* viewBox / 2*/
         cy="201" /* viewBox / 2*/
         r={radius}
-        style={{fill:color}}
+        style={{ fill: color }}
       />
       <circle
         className={Styles.ringprogress}

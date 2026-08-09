@@ -1,17 +1,6 @@
-.settimer {
-    font-family: 'Inter', sans-serif;
-}
-
-.input {
-    color: black;
-}
-
 .timercontainer {
-    /* padding: 24px; */
-    border-radius: 16px;
     position: relative;
     transition: transform 0.3s ease;
-    font-family: 'Inter', sans-serif;
 }
 
 .timercontainer.running {
@@ -19,20 +8,12 @@
 }
 
 .timerdisplay {
-    font-size: 54px;
-    margin: 10px 0;
-}
-
-.timerdisplay::after {
-    content: '';
-    position: absolute;
-    bottom: -8px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 120px;
-    height: 6px;
-    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 6"><path d="M0 3c5 1 5-1 10 0s5 1 10 0 5-1 10 0 5 1 10 0 5-1 10 0 5 1 10 0 5-1 10 0 5 1 10 0" stroke="%23000000" stroke-width="1.5" fill="none" opacity="0.7"/></svg>') no-repeat center;
-    z-index: 10;
+    font-size: clamp(3rem, 12vw, 4.2rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    margin-bottom: 0.5rem;
+    font-variant-numeric: tabular-nums;
 }
 
 .digit {
@@ -44,94 +25,9 @@
     animation: bounce-digit 0.2s ease;
 }
 
-@keyframes bounce-digit {
-
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-5px);
-    }
-}
-
 .colon {
-    color: #FF0000;
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
-    opacity: 0.9;
-}
-
-.button {
-    padding: 10px 24px;
-    margin: 10px;
-    border: none;
-    border-radius: 8px;
-    font-size: 16px;
-    cursor: pointer;
-    transition: background 0.3s;
-}
-
-.primary {
-    background-color: #3A86FF;
-    color: #fff;
-}
-
-.secondary {
-    background-color: #2a2a2a;
-    color: #ccc;
-}
-
-.lightCol {
-    background-color: #fff;
-    color: #000;
-}
-
-.darkCol {
-    background-color: #000;
-    color: #fff;
-}
-
-.roundBtn {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    padding: 0;
-  }
-
-.button:hover {
-    transform: scale(1.1) rotate(2deg);
-}
-
-.button:active {
-    transform: scale(0.9);
-    box-shadow: inset 3px 3px 6px rgba(165, 14, 14, 0.2);
-}
-
-
-
-@keyframes bounce-char {
-
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-4px);
-    }
-}
-
-@keyframes pulse-container {
-
-    0%,
-    100% {
-        transform: scale(1);
-    }
-
-    50% {
-        transform: scale(1.02);
-    }
+    opacity: 0.8;
+    color: var(--text-secondary);
 }
 
 .progressring {
@@ -139,29 +35,78 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    z-index: -1;
+    z-index: 0;
+    pointer-events: none;
     /* Behind the timer and button */
 }
 
 .ringbg {
     fill: none;
-    stroke: #e0e0e0;
+    stroke: var(--stroke-track);
     stroke-width: 6;
+    transition: stroke 0.4s ease;
 }
 
 .ringprogress {
     fill: none;
-    stroke: #ff4d4f;
+    stroke: var(--accent-color);
     stroke-width: 6;
     stroke-linecap: round;
     transform: rotate(-90deg);
     transform-origin: center;
-    transition: stroke-dashoffset 1s linear;
+    transition: stroke-dashoffset 0.5s ease, stroke 0.4s ease;
+}
+
+.button {
+    padding: 0.6rem 1rem;
+    margin: 0.2rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+}
+
+.roundBtn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    padding: 0;
+}
+
+.button:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.1);
+    background: var(--accent-highlight);
+    color: #fafafa;
+}
+
+.primary {
+    background-color: var(--accent-color);
+    /* color: #ffffff; */
+    border: none;
+}
+
+.secondary {
+    background-color: var(--stroke-track);
+    /* color: #ffffff; */
+    border: none;
+}
+
+.highlight {
+    background-color: var(--accent-highlight);
+    /* color: #ffffff; */
+
 }
 
 .waviy {
     white-space: pre-wrap;
-    font-size: 24px;
+    font-size: 1rem;
 }
 
 .waviy span {
@@ -182,26 +127,5 @@
 
     20% {
         transform: translateY(-3px)
-    }
-}
-
-.flip {
-    white-space: pre-wrap;
-    position: relative;
-}
-
-.flip span {
-    position: relative;
-    display: inline-block;
-    color: #fff;
-    animation: flip 2s infinite;
-    animation-delay: calc(.5s * var(--i))
-}
-
-@keyframes flip {
-
-    0%,
-    80% {
-        transform: rotateY(360deg)
     }
 }

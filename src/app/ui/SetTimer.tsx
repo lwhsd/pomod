@@ -6,6 +6,7 @@ import Button from '@/app/ui/Button';
 import { Task, addtask, getTasks } from '../lib';
 import Dropdown, { Option } from './Dropdown';
 import { clsx } from "clsx";
+import { X } from 'lucide-react';
 
 type SetTimerProps = {
     onSubmit: (value: { id?: number, taskName: string; rounds: number; pomoTime: number; breakTime: number, taskId: number }) => void
@@ -151,8 +152,18 @@ export default function SetTimer({ onSubmit, onCancel }: SetTimerProps) {
     return (
         <div className={clsx(`${styles.settimer} fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50`)}>
             <div className={clsx(`${styles.settimer, animate.bounceModal} bg-white p-6 rounded-lg shadow-lg w-90 flex flex-col`)}>
-                <div className="flex text-black justify-center">
-                    <SettingIcon />
+
+                <button
+                    onClick={onCancel}
+                    className="absolute -top-3 -right-3 w-12 h-12 
+                        rounded-full bg-gray-100 hover:bg-gray-200 
+                        flex items-center justify-center border border-gray-300 
+                        transition-colors cursor-pointer"
+                    aria-label="Close dialog"
+                >
+                    <X size={24} color={'var(--accent-highlight)'} />
+                </button>
+                <div className="flex text-timer-highlight justify-center">
                     <h2 className="text-lg font-bold">Settings</h2>
                 </div>
 
@@ -226,7 +237,7 @@ export default function SetTimer({ onSubmit, onCancel }: SetTimerProps) {
                 <div className="flex space-x-2 justify-center mt-4">
 
                     <Button
-                        className={`${styles.button} bg-blue-600 text-white px-4 py-2`}
+                        className={`${styles.button} bg-timer-highlight text-white px-4 py-2`}
                         onClick={handleSubmit}
                         label={'submit'}
                         icon={<SubmitIcon />}
@@ -234,13 +245,13 @@ export default function SetTimer({ onSubmit, onCancel }: SetTimerProps) {
                     />
 
 
-                    <Button
+                    {/* <Button
                         className={`${styles.button} bg-red-500 text-white px-4 py-2`}
                         onClick={onCancel}
                         label={'cancel'}
                         icon={<CancelIcon />}
                         disabled={isLoading}
-                    />
+                    /> */}
                 </div>
             </div>
         </div >

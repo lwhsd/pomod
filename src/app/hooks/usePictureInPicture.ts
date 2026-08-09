@@ -1,100 +1,135 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 
-export function usePictureInPicture() {
+export function usePictureInPicture(isBreak: boolean) {
     const [isPipActive, setIsPipActive] = useState(false)
     const [pipContainer, setPipContainer] = useState<HTMLDivElement | null>(null);
+    const pipWindowRef = useRef<Window | null>(null);
 
     const handlePip = async () => {
         setIsPipActive((prev) => !prev)
     };
     useEffect(() => {
         if (!isPipActive) {
+            pipWindowRef.current = null
             setPipContainer(null)
             return
         }
 
         let pipWindow: any = null;
         async function startPip() {
-
             try {
                 pipWindow = await (window as any).documentPictureInPicture.requestWindow({
                     width: 380,
                     height: 220,
                 });
 
+                pipWindowRef.current = pipWindow;
                 const style = pipWindow.document.createElement('style');
                 style.textContent = `
                     body {
-                    margin: 0;
-                    padding: 16px;
-                    background-color: #121212;
-                    color: #ffffff;
-                    font-family: ui-sans-serif, system-ui, sans-serif;
-                    display: flex;
-                    justify-content: center;
-                    align-items: center;
-                    height: 100vh;
-                    box-sizing: border-box;
-                    transition: background-color 0.4s ease, color 0.4s ease;
+                        margin: 0;
+                        padding: 16px;
+                        background-color: #121212;
+                        color: #ffffff;
+                        font-family: ui-sans-serif, system-ui, sans-serif;
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                        height: 100vh;
+                        box-sizing: border-box;
+                        transition: background-color 0.4s ease, color 0.4s ease;
                     }
                     
-                    /* Break Mode dynamic theme */
                     body.break-theme {
-                    background-color: #ffffff;
-                    color: #121212;
+                        background-color: #ffffff;
+                        color: #121212;
                     }
         
                     .text-center { text-align: center; }
                     .mb-4 { margin-bottom: 1rem; }
                     
                     .pip-container { width: 100%; max-width: 320px; text-align: center; }
-                    .pip-waviy { font-size: 1.3rem ; margin-bottom: 0.5rem; letter-spacing: 1px; }
-                    .pip-display { font-size: 3rem; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.5; margin-bottom: 0.5rem; }
-                    .pip-round { font-size: 0.8rem; opacity: 0.8; font-weight: 500; }
-                
-        
-                    /* Micro media control bar */
+                    .pip-waviy { font-size: 1rem; white-space: pre-wrap; font-weight: 600; margin-bottom:0.5rem;}
+                    .pip-display { font-size: 3rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25;  }
+                    .pip-round { font-size: 0.875rem; color:#A1A1AA; line-height:calc(1.25/0.875)}
+
+                    body.break-theme .pip-waviy {
+                        color: #059669;
+                    }
+
                     .pip-controls {
-                    display: flex;
-                    justify-content: center;
-                    gap: 12px;
-                    margin-top: 16px;
+                        display: flex;
+                        justify-content: center;
+                        gap: 12px;
+                        margin-top: 16px;
                     }
                     .pip-btn {
-                    background: rgba(255, 255, 255, 0.1);
-                    border: none;
-                    color: currentColor;
-                    padding: 8px 16px;
-                    border-radius: 20px;
-                    font-size: 0.85rem;
-                    font-weight: 600;
-                    cursor: pointer;
-                    display: flex;
-                    align-items: center;
-                    gap: 6px;
-                    transition: background 0.2s ease;
+                        background: rgba(255, 255, 255, 0.1);
+                        border: none;
+                        color: currentColor;
+                        padding: 8px 16px;
+                        border-radius: 20px;
+                        font-size: 0.85rem;
+                        font-weight: 600;
+                        cursor: pointer;
+                        display: flex;
+                        align-items: center;
+                        gap: 6px;
+                        transition: background 0.2s ease;
                     }
                     .pip-btn:hover {
-                    background: rgba(255, 255, 255, 0.2);
+                        background: rgba(255, 255, 255, 0.2);
                     }
+
                     body.break-theme .pip-btn {
-                    background: rgba(0, 0, 0, 0.06);
+                        background: #E4E4E7
                     }
+
+                    body.break-theme .resume{
+                        background: #059669;
+                        color: #ffffff;
+                    }
+
                     body.break-theme .pip-btn:hover {
-                    background: rgba(0, 0, 0, 0.12);
+                        background: #059669;
+                        color: #ffff;
                     }
                     .pip-btn svg {
-                    width: 14px;
-                    height: 14px;
-                    fill: currentColor;
+                        width: 14px;
+                        height: 14px;
+                        fill: currentColor;
+                    }
+
+                   .pip-waviy  span {
+                        position: relative;
+                        display: inline-block;
+                        animation: pip-waviy 1s infinite;
+                        animation-delay: calc(.03s * var(--i));
+
+                    }
+
+                    @keyframes pip-waviy  {
+
+                        0%,
+                        40%,
+                        100% {
+                            transform: translateY(0)
+                        }
+
+                        20% {
+                            transform: translateY(-3px)
+                        }
                     }
                 `;
 
                 pipWindow.document.head.appendChild(style);
+
                 const pipDiv = pipWindow.document.createElement('div');
                 pipDiv.className = 'pip-container';
                 pipWindow.document.body.appendChild(pipDiv)
                 setPipContainer(pipDiv)
+
+                pipWindow.document.body.classList.toggle('break-theme', isBreak);
 
                 pipWindow.addEventListener('pagehide', () => {
                     setIsPipActive(false);
@@ -110,8 +145,18 @@ export function usePictureInPicture() {
 
         return () => {
             if (pipWindow) pipWindow.close();
+            pipWindowRef.current?.close();
         };
     }, [isPipActive]);
+
+    useEffect(() => {
+
+        console.log("break Use effect 2:", isBreak, isPipActive)
+        const win = pipWindowRef.current;
+        console.log('window body:', win)
+        if (!isPipActive || !win?.document?.body) return;
+        win.document.body.classList.toggle('break-theme', isBreak);
+    }, [isBreak, isPipActive]);
 
     return {
         pipContainer,

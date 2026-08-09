@@ -57,7 +57,7 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
   const totalTime = timerState.isBreak ? breakTime : pomoTime;
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const {pipContainer, isPipActive, handlePip} = usePictureInPicture()
+  const { pipContainer, isPipActive, handlePip } = usePictureInPicture(timerState?.isBreak ?? false)
 
   // Reset remainingTime when pomoTime or breakTime changes
   useEffect(() => {
@@ -311,10 +311,11 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
     const seconds = secondsRemaining % 60;
     return (
       <>
-        <span className={clsx(styles.digit)} id="hour-ones">
+        {hours > 0 && (<><span className={clsx(styles.digit)} id="hour-ones">
           {String(hours).padStart(2, '0')}
         </span>
-        <span className={clsx(styles.colon)}>:</span>
+          <span className={clsx(styles.colon)}>:</span></>
+        )}
         <span className={clsx(styles.digit)} id="min-ones">
           {String(minutes).padStart(2, '0')}
         </span>
@@ -332,20 +333,22 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
     <div
       className={clsx(
         styles.timercontainer,
-        'sm:w-96'
+        'sm:w-96',
+        timerState.isBreak ? 'mode-break' : ''
       )}
       role="timer"
       aria-label="Pomodoro Timer"
     >
-      <div className={clsx(styles.waviy, 'pip-waviy', timerState.isBreak ? 'text-black' : '', 'text-center')}>{timerLabel && [...timerLabel].map((c, i) => (
+      <div className={clsx(styles.waviy, 'pip-waviy', timerState.isBreak ? 'text-[var(--accent-break)] break-theme' : '', 
+      'text-center font-semibold')}>{timerLabel && [...timerLabel].map((c, i) => (
         <span key={i} style={{ '--i': i + 1 } as React.CSSProperties}>
           {c}
         </span>
       ))}</div>
-      <div className={clsx(styles.timerdisplay, 'pip-display', timerState.isBreak ? 'text-black' : '', 'text-center mb-4')} id="timer">
+      <div className={clsx(styles.timerdisplay, 'pip-display', timerState.isBreak ? 'text-black break-theme' : '', 'text-center mb-4')} id="timer">
         {timerState.isDelaying ? timerState.delayRemaining : formattedTime}
       </div>
-      <div className={clsx('pip-round', timerState.isBreak ? 'text-black' : '', 'text-center mb-4')}>
+      <div className={clsx('pip-round', 'text-center mb-6 text-sm  tracking-[0.02rem] text-timer-muted')}>
         Round: {timerState.round > maxRounds ? maxRounds : timerState.round}/{maxRounds}
       </div>
 
@@ -357,7 +360,7 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
             </button>
           ) : (
             <>
-              <button className="pip-btn" onClick={timerState.isPaused ? handleResume : handlePause}>
+              <button className="pip-btn resume" onClick={timerState.isPaused ? handleResume : handlePause}>
                 {timerState.isPaused ? <PlayIcon /> : <PauseIcon />}
                 {timerState.isPaused ? 'Resume' : 'Pause'}
               </button>
@@ -392,35 +395,33 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
           ) : (
             <>
               <Button
-                className={styles.secondary}
+                className={clsx(styles.highlight, 'text-white')}
                 onClick={timerState.isPaused ? handleResume : handlePause}
                 label={timerState.isPaused ? 'Resume' : 'Pause'}
                 icon={timerState.isPaused ? <PlayIcon /> : <PauseIcon />}
                 aria-label={timerState.isPaused ? 'Resume Timer' : 'Pause Timer'}
               />
               <Button
-                className={styles.secondary}
+                className={clsx(styles.secondary, 'text-timer-text')}
                 onClick={handleStop}
                 label="Stop"
                 icon={<StopIcon />}
                 aria-label="Stop Timer"
               />
+              {!timerStopped && (
+                <Button
+                  className={styles.secondary}
+                  onClick={handlePip}
+                  label=""
+                  icon={<PiPIcon />}
+                  aria-label={isPipActive ? 'Exit Picture-in-Picture' : 'Enter Picture-in-Picture'}
+                />
+              )}
             </>
           )}
-
         </div>
-        {!timerStopped && (
-          <Button
-            className={styles.secondary}
-            onClick={handlePip}
-            label=""
-            icon={<PiPIcon />}
-            aria-label={isPipActive ? 'Exit Picture-in-Picture' : 'Enter Picture-in-Picture'}
-          />
-        )}
-        
       </div>
-      {error && (<Snackbar message={error} type={'error'} onClose={()=> setError(null)}/>)}
+      {error && (<Snackbar message={error} type={'error'} onClose={() => setError(null)} />)}
     </>
   );
 };

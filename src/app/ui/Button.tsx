@@ -9,7 +9,8 @@ export default function Button({
   icon,
   img,
   disabled = false,
-  round = false
+  round = false,
+  compact = false
 }: {
   className: string;
   onClick: () => void;
@@ -22,17 +23,16 @@ export default function Button({
     width?: number
   };
   disabled?: boolean;
-  round?: boolean
+  round?: boolean;
+  compact? : boolean
 }) {
   return (
     <button
       className={clsx(
-        styles.button,
+        !compact ? styles.button : '',
         className,
         round ? styles.roundBtn : '',
-        'flex items-center justify-center gap-2',
-        'text-background',
-        'hover:bg-[#383838] dark:hover:bg-[#ccc]'
+        compact ? 'margin:2px!important' : ''
       )}
       onClick={onClick}
       disabled={disabled}

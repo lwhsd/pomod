@@ -19,6 +19,15 @@ const config: Config = {
           500: '#0070F3',
           600: '#2F6FEB',
         },
+        timer: {
+          bg: 'var(--bg-primary)',
+          surface: 'var(--bg-surface)',
+          text: 'var(--text-primary)',
+          muted: 'var(--text-secondary)',
+          track: 'var(--stroke-track)',
+          accent: 'var(--accent-color)',
+          Highlight: 'var(--accent-highlight)'
+        },
       },
     },
     keyframes: {

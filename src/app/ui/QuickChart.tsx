@@ -96,19 +96,26 @@ export default function QuickChart({ onClose }: QuickChartProps) {
                 animate.dialogAnimateFromTop,
                 'bg-white rounded-lg shadow-lg w-full max-w-[90vw] sm:max-w-md flex flex-col text-gray-600 px-4 py-6'
             )}>
+
                 <button
                     onClick={onClose}
-                    className="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center border border-gray-300 transition-colors cursor-pointer"
+                    className="absolute -top-3 -right-3 w-12 h-12 
+                        rounded-full bg-gray-100 hover:bg-gray-200 
+                        flex items-center justify-center border border-gray-300 
+                        transition-colors cursor-pointer"
                     aria-label="Close dialog"
                 >
-                    <X size={16} />
+                    <X size={24} color={'var(--accent-highlight)'} />
                 </button>
 
-                <div className="flex w-full max-w-md items-center justify-between gap-2 pb-4 py-2">
+                <div className="flex w-full max-w-md items-center 
+                    justify-between gap-2 pb-4 py-2">
 
-                    <button className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-gray-100 transition" onClick={handleBack}>
+                    <button className="w-10 h-10 rounded-full flex items-center justify-center 
+                        hover:bg-gray-100 transition" onClick={handleBack}>
                         <ChevronLeft size={20} />
                     </button>
+                    
                     <div className="relative flex-1 h-12 overflow-hidden border border-gray-300 rounded bg-white shadow-sm">
                         <AnimatePresence custom={direction} mode="wait">
                             <motion.div
@@ -135,13 +142,13 @@ export default function QuickChart({ onClose }: QuickChartProps) {
                 {taskEntries && charData ? <>
                     <div className="flex justify-center mb-4 space-x-2">
                         <button
-                            className={`px-4 py-2 rounded ${view === "weekly" ? "bg-blue-600 text-white" : "bg-gray-200"}`}
+                            className={`px-4 py-2 rounded ${view === "weekly" ? "bg-timer-accent text-white" : "bg-gray-200"}`}
                             onClick={() => getData("weekly")}
                         >
                             Weekly
                         </button>
                         <button
-                            className={`px-4 py-2 rounded ${view === "monthly" ? "bg-blue-600 text-white" : "bg-gray-200"}`}
+                            className={`px-4 py-2 rounded ${view === "monthly" ? "bg-timer-accent text-white" : "bg-gray-200"}`}
                             onClick={() => getData("monthly")}
                         >
                             Monthly
@@ -158,7 +165,7 @@ export default function QuickChart({ onClose }: QuickChartProps) {
                                 <XAxis dataKey="name" />
                                 <YAxis />
                                 <Tooltip />
-                                <Bar dataKey="value" fill="#3182ce" barSize={28} />
+                                <Bar dataKey="value" fill="#6366f1" barSize={28} />
                             </BarChart>
                         </ResponsiveContainer>
                     </div>
