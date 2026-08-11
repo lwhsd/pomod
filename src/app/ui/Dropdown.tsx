@@ -34,18 +34,24 @@ export default function Dropdown({ options, selected, onSelect, label }: Dropdow
     });
 
     return (
-        <div className="relative inline-block w-full text-left text-gray-600" ref={dropdownRef}>
+        <div
+            className="relative inline-block w-full text-left text-gray-600"
+            ref={dropdownRef}>
             {label && <label className="block mb-1 text-sm font-medium">{label}</label>}
 
             <button
                 onClick={() => setIsOpen(prev => !prev)}
-                className="w-full bg-white border border-gray-300 rounded-md shadow-sm px-4 py-2 text-left cursor-pointer"
+                className="w-full bg-timer-surface border border-timer-highlight
+                 rounded-md shadow-sm px-4 py-2 text-left cursor-pointer text-timer-text"
             >
                 {selected ? selected.label : 'Select an option'}
             </button>
 
             {isOpen && (
-                <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
+                <div
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-timer-bg border 
+                                    border-timer-highlight text-timer-text placeholder:text-timer-muted 
+                                    focus:outline-none focus:ring-2 focus:ring-timer-accent/50 transition-all">
                     <input
                         type="text"
                         value={query}
@@ -64,7 +70,7 @@ export default function Dropdown({ options, selected, onSelect, label }: Dropdow
                                         setQuery('');
                                         setIsOpen(false);
                                     }}
-                                    className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                                    className="px-4 py-2 hover:bg-timer-highlight cursor-pointer"
                                 >
                                     {option.label}
                                 </li>
