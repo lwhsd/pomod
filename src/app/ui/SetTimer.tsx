@@ -164,12 +164,11 @@ export default function SetTimer({ onSubmit, onCancel }: SetTimerProps) {
                     </button>
                 </div>
 
-                {isLoading && <p className="text-blue-500 text-sm my-2">Loading tasks...</p>}
-                {error && <p className="text-red-500 text-sm my-2">{error}</p>}
+                {/* {isLoading && <p className="text-blue-500 text-sm my-2">Loading tasks...</p>}
+                {error && <p className="text-red-500 text-sm my-2">{error}</p>} */}
 
 
                 <div className="p-6 space-y-5 text-sm">
-
 
                     {isSelectTask ? (
                         <div className="space-y-1.5">
@@ -212,8 +211,8 @@ export default function SetTimer({ onSubmit, onCancel }: SetTimerProps) {
                                 id="taskName"
                                 type="text"
                                 placeholder="What are you focusing on?"
-                                // value={taskName}
-                                // onChange={(e) => setTaskName(e.target.value)}
+                                value={formState.taskName}
+                                onChange={(e) => setFormState({ ...formState, taskName: e.target.value })}
                                 className="w-full px-3.5 py-2.5 rounded-xl bg-timer-bg border 
                                     border-timer-highlight text-timer-text placeholder:text-timer-muted 
                                     focus:outline-none focus:ring-2 focus:ring-timer-accent/50 transition-all"
@@ -269,6 +268,10 @@ export default function SetTimer({ onSubmit, onCancel }: SetTimerProps) {
 
                     {/* Action Buttons */}
                     <div className="pt-2">
+
+                        {isLoading && <p className="text-blue-500 text-sm my-2">Loading tasks...</p>}
+                        {error && <p className="text-red-500 text-sm my-2">{error}</p>}
+
                         <button
                             type="submit"
                             className="w-full py-2.5 rounded-xl bg-timer-accent text-white font-medium flex items-center justify-center gap-2 shadow-sm hover:opacity-90 active:scale-[0.98] transition-all"

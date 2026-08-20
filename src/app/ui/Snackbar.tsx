@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import clsx from 'clsx';
 
 interface SnackbarProps {
-  message: string;
+  message: string | null;
   type: 'success' | 'error' | null;
   onClose: () => void;
   duration?: number;

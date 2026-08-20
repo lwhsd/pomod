@@ -186,7 +186,7 @@ export default function QuickChart({ onClose }: QuickChartProps) {
           {/* Recharts Wrapper Box */}
           <div className="bg-timer-bg/50 border border-timer-highlight rounded-xl p-3 flex flex-col gap-1">
             <div className="flex justify-between items-center px-1 text-[10px] text-timer-muted font-medium">
-              <span>Hours</span>
+              <span>Minutes</span>
               <span className="capitalize">{view} Overview</span>
             </div>
 

@@ -39,14 +39,14 @@ export default function DurationPicker({ value, onChange }: DurationPickerProps)
 
     return (
         <div className="grid grid-cols-3 gap-2">
-            {['Hours', 'Minutes', 'Seconds'].map((unit) => (
+            {['hours', 'minutes', 'seconds'].map((unit) => (
                 <div className="flex flex-col items-center" key={unit}>
                     <span className="text-xs text-timer-muted block text-center mb-1">{unit}</span>
                     <input
                         type="number"
                         min={0}
-                        max={unit !== 'Hours' ? 59 : undefined}
-                        value={unit == 'Hours' ? hours : unit === 'Minutes' ? minutes : seconds}
+                        max={unit !== 'hours' ? 59 : undefined}
+                        value={unit == 'hours' ? hours : unit === 'minutes' ? minutes : seconds}
                         onChange={(e) => updateDuration(unit as keyof Duration, parseInt(e.target.value) || 0)}
                         className="w-full py-2 text-center rounded-xl bg-timer-bg 
                                     border border-timer-highlight text-timer-text 

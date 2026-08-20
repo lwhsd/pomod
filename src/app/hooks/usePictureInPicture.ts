@@ -1,13 +1,25 @@
-import { useEffect, useState, useRef } from "react"
+import { useEffect, useState, useRef, useCallback, useMemo } from "react"
 
 export function usePictureInPicture(isBreak: boolean) {
     const [isPipActive, setIsPipActive] = useState(false)
     const [pipContainer, setPipContainer] = useState<HTMLDivElement | null>(null);
+    const [pipError, setPipError] = useState<string | null>(null);
     const pipWindowRef = useRef<Window | null>(null);
 
-    const handlePip = async () => {
+    const isPipSupported = useMemo(
+        () => typeof window !== 'undefined' && 'documentPictureInPicture' in window, []
+    );
+
+    const handlePip = useCallback(() => {
+
+        if (!isPipSupported) {
+            setPipError('Picture-in-Picture is not supported. Use Chrome or Edge instead.');
+            return;
+        }
         setIsPipActive((prev) => !prev)
-    };
+    }, [isPipSupported]);
+
+
     useEffect(() => {
         if (!isPipActive) {
             pipWindowRef.current = null
@@ -17,8 +29,12 @@ export function usePictureInPicture(isBreak: boolean) {
 
         let pipWindow: any = null;
         async function startPip() {
+
+            let docWin = window as any
+
+
             try {
-                pipWindow = await (window as any).documentPictureInPicture.requestWindow({
+                pipWindow = await docWin.documentPictureInPicture.requestWindow({
                     width: 380,
                     height: 220,
                 });
@@ -150,18 +166,18 @@ export function usePictureInPicture(isBreak: boolean) {
     }, [isPipActive]);
 
     useEffect(() => {
-
-        console.log("break Use effect 2:", isBreak, isPipActive)
         const win = pipWindowRef.current;
-        console.log('window body:', win)
         if (!isPipActive || !win?.document?.body) return;
         win.document.body.classList.toggle('break-theme', isBreak);
     }, [isBreak, isPipActive]);
 
+    const dismissPipError =  useCallback(() => setPipError(null), []);
+
     return {
         pipContainer,
         isPipActive,
-        handlePip
+        handlePip,
+        pipError,
+        dismissPipError
     }
-
 };

@@ -56,8 +56,7 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const totalTime = timerState.isBreak ? breakTime : pomoTime;
   const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  const { pipContainer, isPipActive, handlePip } = usePictureInPicture(timerState?.isBreak ?? false)
+  const { pipContainer, isPipActive, handlePip, pipError, dismissPipError } = usePictureInPicture(timerState?.isBreak ?? false)
 
   // Reset remainingTime when pomoTime or breakTime changes
   useEffect(() => {
@@ -213,7 +212,8 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
   const playAlert = () => {
     if (typeof Audio === 'undefined') return;
     if (!audioRef.current) {
-      audioRef.current = new Audio('/sounds/alert-alarm.wav#t=0,5');
+      // audioRef.current = new Audio('/sounds/alert-alarm.wav#t=0,5');
+      audioRef.current = new Audio('/sounds/corporate-sound.mp3#t=0,5');
     }
     const audio = audioRef.current
 
@@ -339,12 +339,12 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
       role="timer"
       aria-label="Pomodoro Timer"
     >
-      <div className={clsx(styles.waviy, 'pip-waviy', timerState.isBreak ? 'text-[var(--accent-break)] break-theme' : '', 
-      'text-center font-semibold')}>{timerLabel && [...timerLabel].map((c, i) => (
-        <span key={i} style={{ '--i': i + 1 } as React.CSSProperties}>
-          {c}
-        </span>
-      ))}</div>
+      <div className={clsx(styles.waviy, 'pip-waviy', timerState.isBreak ? 'text-[var(--accent-break)] break-theme' : '',
+        'text-center font-semibold')}>{timerLabel && [...timerLabel].map((c, i) => (
+          <span key={i} style={{ '--i': i + 1 } as React.CSSProperties}>
+            {c}
+          </span>
+        ))}</div>
       <div className={clsx(styles.timerdisplay, 'pip-display', timerState.isBreak ? 'text-black break-theme' : '', 'text-center mb-4')} id="timer">
         {timerState.isDelaying ? timerState.delayRemaining : formattedTime}
       </div>
@@ -383,6 +383,9 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
           !isPipActive && timerUI
         )}
 
+        {isPipActive && (
+          <div className={'text-center text-timer-primary font-medium text-sm mb-8'}>This timer is in Picture-to-Picture mode</div>
+        )}
         <div className="flex items-center flex-col sm:flex-row">
           {timerStopped ? (
             <Button
@@ -422,6 +425,7 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
         </div>
       </div>
       {error && (<Snackbar message={error} type={'error'} onClose={() => setError(null)} />)}
+      {pipError && (<Snackbar message={pipError} type={pipError ? 'error' : null} onClose={dismissPipError} />)}
     </>
   );
 };
