@@ -11,9 +11,10 @@ type DropdownProps = {
     options: Option[];
     selected: Option | null;
     onSelect: (option: Option) => void;
+    onDelete?: (option: Option) => void | null;
     label?: string;
 }
-export default function Dropdown({ options, selected, onSelect, label }: DropdownProps) {
+export default function Dropdown({ options, selected, onSelect, label, onDelete }: DropdownProps) {
 
     const [isOpen, setIsOpen] = useState<Boolean>(false)
     const [query, setQuery] = useState<string>('')
@@ -21,7 +22,7 @@ export default function Dropdown({ options, selected, onSelect, label }: Dropdow
 
     const filtered = options.filter(x =>
         x.label.toLowerCase().includes(query.toLowerCase())
-    ).slice(0, 5)
+    )
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -32,7 +33,6 @@ export default function Dropdown({ options, selected, onSelect, label }: Dropdow
         document.addEventListener('mousedown', handleClickOutside)
         return () => document.removeEventListener('mousedown', handleClickOutside)
     });
-
     return (
         <div
             className="relative inline-block w-full text-left text-gray-600"
@@ -40,27 +40,29 @@ export default function Dropdown({ options, selected, onSelect, label }: Dropdow
             {label && <label className="block mb-1 text-sm font-medium">{label}</label>}
 
             <button
-                onClick={() => setIsOpen(prev => !prev)}
+                type="button"
+                onClick={() => setIsOpen((prev) => !prev)}
                 className="w-full bg-timer-surface border border-timer-highlight
-                 rounded-md shadow-sm px-4 py-2 text-left cursor-pointer text-timer-text"
+             rounded-md shadow-sm px-4 py-2 text-left cursor-pointer text-timer-text"
             >
                 {selected ? selected.label : 'Select an option'}
             </button>
 
             {isOpen && (
                 <div
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-timer-bg border 
-                                    border-timer-highlight text-timer-text placeholder:text-timer-muted 
-                                    focus:outline-none focus:ring-2 focus:ring-timer-accent/50 transition-all">
+                    className="absolute z-50 mt-1 w-full px-3.5 py-2.5 rounded-xl bg-timer-bg border
+                border-timer-highlight text-timer-text shadow-lg transition-all "
+                >
                     <input
                         type="text"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        className="w-full px-3 py-2 border-b border-gray-200 outline-none"
+                        className="w-full px-3 py-2 mb-1 border-b border-gray-200 outline-none
+                     placeholder:text-timer-muted focus:ring-2 focus:ring-timer-accent/50"
                         placeholder="Search..."
                         autoFocus
                     />
-                    <ul className="max-h-60 overflow-auto">
+                    <ul className="max-h-55 overflow-y-auto">
                         {filtered.length > 0 ? (
                             filtered.map((option) => (
                                 <li
@@ -70,9 +72,50 @@ export default function Dropdown({ options, selected, onSelect, label }: Dropdow
                                         setQuery('');
                                         setIsOpen(false);
                                     }}
-                                    className="px-4 py-2 hover:bg-timer-highlight cursor-pointer"
+                                    className="flex items-center justify-between gap-2 px-4 py-2 hover:bg-timer-highlight rounded-md"
                                 >
-                                    {option.label}
+                                    <span className="flex-1 truncate py-0.5 cursor-default select-none">
+                                        {option.label}
+                                    </span>
+                                    {onDelete && (
+                                         <span
+                                        role="button"
+                                        tabIndex={0}
+                                        title={`Delete ${option.label}`}
+                                        aria-label={`Delete ${option.label}`}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onDelete(option);
+                                        }}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' || e.key === ' ') {
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                                onDelete(option);
+                                            }
+                                        }}
+                                        className="shrink-0 p-1.5 rounded-md text-gray-400 hover:text-red-500 hover:bg-red-500/15 transition-colors cursor-pointer"
+                                    >
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            className="w-4 h-4"
+                                            aria-hidden="true"
+                                        >
+                                            <path d="M3 6h18" />
+                                            <path d="M8 6V4h8v2" />
+                                            <path d="M19 6l-1 14H6L5 6" />
+                                            <path d="M10 11v6" />
+                                            <path d="M14 11v6" />
+                                        </svg>
+                                    </span>
+                                    )}
+                                   
                                 </li>
                             ))
                         ) : (
@@ -82,6 +125,6 @@ export default function Dropdown({ options, selected, onSelect, label }: Dropdow
                 </div>
             )}
         </div>
-    )
+    );
 
 }

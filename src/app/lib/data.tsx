@@ -29,6 +29,17 @@ async function addEntries({ taskId, runDuration }: { taskId: number, runDuration
     }
 }
 
+async function deleteTask(taskId: number) {
+    try {
+        return await db.transaction('rw', [db.tasks], async () => {
+            await db.tasks.delete(taskId);
+        })
+    } catch (error) {
+        console.log("Error deleting task!!!");
+    }
+    return -1;
+}  
+
 async function getTasks(): Promise<Task[]> {
     try {
         return await db.transaction('r', [db.tasks], async () => {
@@ -130,4 +141,6 @@ function getMonthlyData(data: TimerEntry[] | undefined) {
 
     }
 }
-export { addtask, addEntries, getTasks, getTasksEntries, getWeeklyData, getMonthlyData }
+
+
+export { deleteTask, addtask, addEntries, getTasks, getTasksEntries, getWeeklyData, getMonthlyData }

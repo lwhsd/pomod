@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import animate from '@/app/styles/animations.module.css';
 import DurationPicker, { Duration } from '@/app/ui/DurationPicker';
-import { Task, addtask, getTasks } from '../lib';
+import { Task, addtask, getTasks, deleteTask } from '../lib';
 import Dropdown, { Option } from './Dropdown';
 import { clsx } from "clsx";
 
@@ -117,6 +117,15 @@ export default function SetTimer({ onSubmit, onCancel }: SetTimerProps) {
 
     }, [taskOptions, tasks, populateSettingForm])
 
+
+    const handleDelete = useCallback((option: Option) => {
+        if (option.id) { 
+            deleteTask(option.id)
+
+            setTasks((prev) => prev.filter(t => t.id !== option.id))
+        }    
+    }, [])
+
     const handleNewTask = useCallback(() => {
         setIsSelectTask(false)
         setSelected(null)
@@ -189,6 +198,7 @@ export default function SetTimer({ onSubmit, onCancel }: SetTimerProps) {
                                 options={taskOptions}
                                 selected={selected}
                                 onSelect={(opt) => setSelected(opt)}
+                                onDelete={handleDelete}
                             />
                         </div>
 
