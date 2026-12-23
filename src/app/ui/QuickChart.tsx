@@ -1,5 +1,5 @@
 import { getTasksEntries } from "@/app/lib";
-import { useEffect, useState } from "react";
+import { useEffect, useCallback, useState } from "react";
 import animate from "@/app/styles/animations.module.css";
 import clsx from "clsx";
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
@@ -9,18 +9,27 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from "recharts";
 
+type ChartItem = { name: string; value: number };
+
 type QuickChartProps = {
   onClose: () => void;
 };
 
+type TaskEntryData = {
+  taskName: string;
+  weekly?: ChartItem[];
+  monthly?: ChartItem[];
+  entries?: unknown[];
+};
+
 export default function QuickChart({ onClose }: QuickChartProps) {
-  const [taskEntries, setTaskEntries] = useState<any[]>([]);
+  const [taskEntries, setTaskEntries] = useState<TaskEntryData[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [direction, setDirection] = useState(0);
   const [index, setIndex] = useState(0);
 
   const [view, setView] = useState<"weekly" | "monthly">("weekly");
-  const [charData, setCharData] = useState<any[]>([]);
+  const [charData, setCharData] = useState<ChartItem[]>([]);
 
   useEffect(() => {
     async function fetchTask() {
@@ -28,8 +37,8 @@ export default function QuickChart({ onClose }: QuickChartProps) {
         setLoading(true);
         const tas = await getTasksEntries();
         setTaskEntries(tas || []);
-      } catch (error) {
-        console.error("Failed to fetch task entries:", error);
+      } catch {
+        console.error("Failed to fetch task entries");
       } finally {
         setLoading(false);
       }
@@ -38,13 +47,7 @@ export default function QuickChart({ onClose }: QuickChartProps) {
     fetchTask();
   }, []);
 
-  useEffect(() => {
-    if (taskEntries.length > 0) {
-      getData(view);
-    }
-  }, [taskEntries, index]);
-
-  const getData = (selectedView: "weekly" | "monthly") => {
+  const getData = useCallback((selectedView: "weekly" | "monthly") => {
     if (taskEntries.length === 0) return;
 
     setView(selectedView);
@@ -54,7 +57,14 @@ export default function QuickChart({ onClose }: QuickChartProps) {
     } else {
       setCharData(currentTask?.monthly || []);
     }
-  };
+  }, [taskEntries, index]);
+
+  useEffect(() => {
+    if (taskEntries.length > 0) {
+      getData(view);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [taskEntries, index, view]);
 
   const handleNext = () => {
     setDirection(1);
@@ -84,7 +94,7 @@ export default function QuickChart({ onClose }: QuickChartProps) {
   // Formatted duration calculation (hours, minutes, seconds)
   const formatTotalTime = () => {
     if (!charData || charData.length === 0) return "0h 0m 0s";
-    const totalMinutes = charData.reduce((sum: number, item: any) => sum + (item.value || 0), 0);
+    const totalMinutes = charData.reduce((sum: number, item: ChartItem) => sum + (item.value || 0), 0);
     const totalSeconds = Math.round(totalMinutes * 60);
     const h = Math.floor(totalSeconds / 3600);
     const m = Math.floor((totalSeconds % 3600) / 60);

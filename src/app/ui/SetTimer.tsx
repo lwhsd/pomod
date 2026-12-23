@@ -16,7 +16,7 @@ export default function SetTimer({ onSubmit, onCancel }: SetTimerProps) {
     const [selected, setSelected] = useState<Option | null>(null)
     const [isSelectTask, setIsSelectTask] = useState<boolean>(false)
     const [isLoading, setIsLoading] = useState<boolean>(false)
-    const [error, setError] = useState<string | null>('')
+    const [error, setError] = useState<string | null>(null)
 
     const [formState, setFormState] = useState<
         {
@@ -25,13 +25,13 @@ export default function SetTimer({ onSubmit, onCancel }: SetTimerProps) {
             pomodoro: Duration;
             breakDuration: Duration;
             rounds: number;
-        }>(({
+        }>({
             id: undefined,
             taskName: '',
             pomodoro: { hours: 0, minutes: 0, seconds: 0 },
             breakDuration: { hours: 0, minutes: 0, seconds: 0 },
             rounds: 1
-        }))
+        })
 
 
     const taskOptions = useMemo<Option[]>(
@@ -55,7 +55,7 @@ export default function SetTimer({ onSubmit, onCancel }: SetTimerProps) {
                 setIsLoading(true)
                 const taskList = await getTasks()
                 setTasks(taskList)
-            } catch (error) {
+            } catch {
                 setError('Failed to load tasks')
             } finally {
                 setIsLoading(false)
@@ -91,8 +91,7 @@ export default function SetTimer({ onSubmit, onCancel }: SetTimerProps) {
         }
     };
 
-    const populateSettingForm = (value: Task) => {
-
+    const populateSettingForm = useCallback((value: Task) => {
         const pomod = formattedTime(value?.pomoTime)
         const breakT = formattedTime(value?.breakTime)
 
@@ -103,7 +102,7 @@ export default function SetTimer({ onSubmit, onCancel }: SetTimerProps) {
             breakDuration: breakT,
             rounds: value?.rounds
         })
-    }
+    }, [])
 
     const handleSelectTask = useCallback(() => {
         setIsSelectTask(true)
@@ -114,7 +113,6 @@ export default function SetTimer({ onSubmit, onCancel }: SetTimerProps) {
                 populateSettingForm(selectedtask)
             }
         }
-
     }, [taskOptions, tasks, populateSettingForm])
 
 
@@ -144,7 +142,7 @@ export default function SetTimer({ onSubmit, onCancel }: SetTimerProps) {
             const selectedtask = tasks?.find(t => t.id === selected.id)
             if (selectedtask) populateSettingForm(selectedtask)
         }
-    }, [selected, tasks])
+    }, [selected, tasks, populateSettingForm])
 
 
     const formattedTime = (num: number) => {

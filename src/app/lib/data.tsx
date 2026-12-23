@@ -8,7 +8,7 @@ async function addtask(task: Task): Promise<number> {
             return taskId;
         });
 
-    } catch (error) {
+    } catch {
         console.log("Error adding  a task!!!");
     }
     return -1;
@@ -24,7 +24,7 @@ async function addEntries({ taskId, runDuration }: { taskId: number, runDuration
             })
             return entryId;
         })
-    } catch (error) {
+    } catch {
         console.log("Error adding entry!!!")
     }
 }
@@ -34,7 +34,7 @@ async function deleteTask(taskId: number) {
         return await db.transaction('rw', [db.tasks], async () => {
             await db.tasks.delete(taskId);
         })
-    } catch (error) {
+    } catch {
         console.log("Error deleting task!!!");
     }
     return -1;
@@ -45,8 +45,7 @@ async function getTasks(): Promise<Task[]> {
         return await db.transaction('r', [db.tasks], async () => {
             return await db.tasks.toArray();
         })
-    } catch (error) {
-        console.log("Error:", error)
+    } catch {
         console.log("Error Getting TASK LIST!!")
     }
     return []
@@ -71,7 +70,7 @@ async function getTasksEntries() {
         }))
 
         return taskEntries
-    } catch (error) {
+    } catch {
 
     }
 }
@@ -101,7 +100,7 @@ function getWeeklyData(data: TimerEntry[] | undefined) {
         }
 
         return dayMap
-    } catch (error) {
+    } catch {
         console.log("Error generating weekly data")
     }
 }
@@ -137,7 +136,7 @@ function getMonthlyData(data: TimerEntry[] | undefined) {
         }
 
         return weekly
-    } catch (error) {
+    } catch {
 
     }
 }

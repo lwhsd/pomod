@@ -16,7 +16,7 @@ type DropdownProps = {
 }
 export default function Dropdown({ options, selected, onSelect, label, onDelete }: DropdownProps) {
 
-    const [isOpen, setIsOpen] = useState<Boolean>(false)
+    const [isOpen, setIsOpen] = useState<boolean>(false)
     const [query, setQuery] = useState<string>('')
     const dropdownRef = useRef<HTMLDivElement>(null)
 

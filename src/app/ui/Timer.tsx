@@ -50,7 +50,6 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
     hasSavedEntry: false
   });
 
-  const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -195,11 +194,9 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
       const runDuration = timerState.completedFocusTime + timerState.completedBreakTime;
 
       if (taskId !== 0) {
-        setIsSaving(true)
         addEntries({ taskId, runDuration })
           .then(() => setTimerState(prev => ({ ...prev, hasSavedEntry: true })))
           .catch(() => setError('Failed to save session'))
-          .finally(() => setIsSaving(false))
       } else {
         setError('ID is empty. Session is not saved')
         setTimerState(prev => ({ ...prev, hasSavedEntry: true }))
@@ -207,7 +204,7 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
 
       onProgressUpdate(0);
     }
-  }, [timerState.isRunning, timerState.hasSavedEntry, timerState.completedFocusTime, timerState.completedBreakTime, timerState.round, pomoTime, onProgressUpdate]);
+  }, [timerState.isRunning, timerState.hasSavedEntry, timerState.completedFocusTime, timerState.completedBreakTime, timerState.round, pomoTime, onProgressUpdate, taskId]);
 
   const playAlert = () => {
     if (typeof Audio === 'undefined') return;
@@ -253,11 +250,9 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
     const runDuration = timerState.completedFocusTime + timerState.completedBreakTime
 
     if (taskId !== 0) {
-      setIsSaving(true)
       addEntries({ taskId, runDuration })
         .then(() => setTimerState(prev => ({ ...prev, hasSavedEntry: true })))
         .catch(() => setError('Failed to save session'))
-        .finally(() => setIsSaving(false))
     } else {
       setError('ID is empty. Session is not saved')
     }
@@ -325,7 +320,7 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
         </span>
       </>
     );
-  }, [timerState.remainingTime, timerState.isDelaying, timerState.delayRemaining]);
+  }, [timerState.remainingTime]);
 
   const timerStopped = !timerState.isRunning && !timerState.isBreak && !timerState.isDelaying;
 

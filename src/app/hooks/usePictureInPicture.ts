@@ -1,5 +1,9 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from "react"
 
+interface DocumentPictureInPicture {
+    requestWindow(options?: { width?: number; height?: number }): Promise<Window>
+}
+
 export function usePictureInPicture(isBreak: boolean) {
     const [isPipActive, setIsPipActive] = useState(false)
     const [pipContainer, setPipContainer] = useState<HTMLDivElement | null>(null);
@@ -27,20 +31,20 @@ export function usePictureInPicture(isBreak: boolean) {
             return
         }
 
-        let pipWindow: any = null;
+        let pipWindow: Window | null = null;
         async function startPip() {
 
-            let docWin = window as any
+            const docWin = window as unknown as { documentPictureInPicture?: DocumentPictureInPicture };
 
 
             try {
-                pipWindow = await docWin.documentPictureInPicture.requestWindow({
+                pipWindow = await docWin.documentPictureInPicture!.requestWindow({
                     width: 380,
                     height: 220,
                 });
 
                 pipWindowRef.current = pipWindow;
-                const style = pipWindow.document.createElement('style');
+                const style = pipWindow!.document.createElement('style');
                 style.textContent = `
                     body {
                         margin: 0;
@@ -138,16 +142,16 @@ export function usePictureInPicture(isBreak: boolean) {
                     }
                 `;
 
-                pipWindow.document.head.appendChild(style);
+                pipWindow!.document.head.appendChild(style);
 
-                const pipDiv = pipWindow.document.createElement('div');
+                const pipDiv = pipWindow!.document.createElement('div');
                 pipDiv.className = 'pip-container';
-                pipWindow.document.body.appendChild(pipDiv)
+                pipWindow!.document.body.appendChild(pipDiv)
                 setPipContainer(pipDiv)
 
-                pipWindow.document.body.classList.toggle('break-theme', isBreak);
+                pipWindow!.document.body.classList.toggle('break-theme', isBreak);
 
-                pipWindow.addEventListener('pagehide', () => {
+                pipWindow!.addEventListener('pagehide', () => {
                     setIsPipActive(false);
                 });
 
@@ -163,7 +167,7 @@ export function usePictureInPicture(isBreak: boolean) {
             if (pipWindow) pipWindow.close();
             pipWindowRef.current?.close();
         };
-    }, [isPipActive]);
+    }, [isPipActive, isBreak]);
 
     useEffect(() => {
         const win = pipWindowRef.current;
