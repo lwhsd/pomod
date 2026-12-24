@@ -133,25 +133,43 @@ export function validateBackup(
     }
   }
 
-  // 6. Validate each entry
+  // 6. Collect valid task IDs, validate entries, strip orphans
   const taskIds = new Set<number>();
   for (const t of obj.tasks as Record<string, unknown>[]) {
     if (typeof t.id === 'number') {
       taskIds.add(t.id);
     }
   }
-  for (let i = 0; i < obj.entries.length; i++) {
-    const e = obj.entries[i] as Record<string, unknown>;
-    if (typeof e.taskId !== 'number' || !taskIds.has(e.taskId)) {
-      return { ok: false, error: `Invalid entry at index ${i}: taskId must be a numeric task id.` };
+
+  // Validate each entry: silently strip dirty entries, keep valid ones.
+  const entries: TimerEntry[] = [];
+  for (let i = 0; i < (obj.entries as Record<string, unknown>[]).length; i++) {
+    const e = (obj.entries as Record<string, unknown>[])[i];
+    const taskId = e.taskId;
+
+    // Skip entries with non-numeric, zero, or negative taskId (orphan / invalid)
+    if (typeof taskId !== 'number' || taskId <= 0) {
+      continue;
     }
+
+    // Skip orphaned entry (taskId valid but no matching task)
+    if (!taskIds.has(taskId)) {
+      continue;
+    }
+
+    // Skip entries with zero or negative runDuration (dirty data)
     if (typeof e.runDuration !== 'number' || e.runDuration <= 0) {
-      return { ok: false, error: `Invalid entry at index ${i}: non-positive runDuration.` };
+      continue;
     }
+
+    // Skip entries with invalid createdAt
     const ts = e.createdAt;
     if (ts == null || ts === '' || !(ts instanceof Date) && typeof ts !== 'string') {
-      return { ok: false, error: `Invalid entry at index ${i}: invalid createdAt.` };
+      continue;
     }
+
+    // Keep this entry
+    entries.push(e as unknown as TimerEntry);
   }
 
   return {
@@ -161,8 +179,8 @@ export function validateBackup(
       schemaVersion: obj.schemaVersion,
       exportedAt: obj.exportedAt as string,
       tasks: obj.tasks as Task[],
-      entries: obj.entries as TimerEntry[],
-    } as PomodBackup,
+      entries,
+    },
   };
 }
 

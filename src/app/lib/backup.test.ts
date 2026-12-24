@@ -218,7 +218,68 @@ describe('validateBackup', () => {
       tasks: [{ id: 1, taskName: 'X', pomoTime: 600, breakTime: 120, rounds: 1, createdAt: new Date() }],
       entries: [{ id: 1, taskId: 'abc' as unknown as number, runDuration: 600, createdAt: new Date() }],
     });
-    expect(res).toEqual({ ok: false, error: 'Invalid entry at index 0: taskId must be a numeric task id.' });
+    // Non-numeric taskId is silently stripped (dirty data handling)
+    expect(res).toEqual({
+      ok: true,
+      data: {
+        format: BACKUP_FORMAT,
+        schemaVersion: 1,
+        exportedAt: expect.any(String),
+        tasks: [{ id: 1, taskName: 'X', pomoTime: 600, breakTime: 120, rounds: 1, createdAt: expect.any(Date) }],
+        entries: [],
+      },
+    });
+  });
+
+  it('strips orphan entries whose taskId has no matching task', () => {
+    const res = validateBackup({
+      format: BACKUP_FORMAT,
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      tasks: [{ id: 1, taskName: 'X', pomoTime: 600, breakTime: 120, rounds: 1, createdAt: new Date() }],
+      entries: [
+        { id: 1, taskId: 1, runDuration: 300, createdAt: new Date() },
+        { id: 2, taskId: 99, runDuration: 600, createdAt: new Date() },
+      ],
+    });
+    expect(res).toEqual({
+      ok: true,
+      data: {
+        format: BACKUP_FORMAT,
+        schemaVersion: 1,
+        exportedAt: expect.any(String),
+        tasks: [{ id: 1, taskName: 'X', pomoTime: 600, breakTime: 120, rounds: 1, createdAt: expect.any(Date) }],
+        entries: [{ id: 1, taskId: 1, runDuration: 300, createdAt: expect.any(Date) }],
+      },
+    });
+  });
+
+  it('strips entries with zero or invalid taskId', () => {
+    const res = validateBackup({
+      format: BACKUP_FORMAT,
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      tasks: [{ id: 1, taskName: 'X', pomoTime: 600, breakTime: 120, rounds: 1, createdAt: new Date() }],
+      entries: [
+        { id: 1, taskId: 1, runDuration: 300, createdAt: new Date() },
+        { id: 2, taskId: 0, runDuration: 900, createdAt: new Date() },
+      ],
+    });
+    expect(res.data?.entries).toEqual([{ id: 1, taskId: 1, runDuration: 300, createdAt: expect.any(Date) }]);
+  });
+
+  it('strips entries with zero runDuration', () => {
+    const res = validateBackup({
+      format: BACKUP_FORMAT,
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      tasks: [{ id: 1, taskName: 'X', pomoTime: 600, breakTime: 120, rounds: 1, createdAt: new Date() }],
+      entries: [
+        { id: 1, taskId: 1, runDuration: 300, createdAt: new Date() },
+        { id: 2, taskId: 1, runDuration: 0, createdAt: new Date() },
+      ],
+    });
+    expect(res.data?.entries).toEqual([{ id: 1, taskId: 1, runDuration: 300, createdAt: expect.any(Date) }]);
   });
 
   it('accepts valid backup with empty arrays', () => {
