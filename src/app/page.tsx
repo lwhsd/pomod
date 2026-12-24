@@ -73,8 +73,9 @@ export default function Home() {
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-    } catch {
-      setSnackbar({ message: 'Export failed. Please try again.', type: 'error' });
+    } catch (err) {
+      console.error('Export failed:', err);
+      setSnackbar({ message: `Export failed: ${err instanceof Error ? err.message : 'Unknown error'}`, type: 'error' });
     }
   }, []);
 

@@ -76,7 +76,7 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
 
         if (prev.isDelaying) {
           if (prev.delayRemaining <= 0) {
-            // End delay, start break         
+            // End delay, start break
 
             if (prev.isBreak) {
               return {
@@ -120,7 +120,7 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
               completedBreakTime: prev.completedBreakTime + completedBreakTime
             };
           } else {
-            // Start delay before break 
+            // Start delay before break
             const isRunningNext = nextRound < maxRounds + 1
             const completedFocus = pomoTime
 
@@ -186,15 +186,19 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
     onSessionState({ isActive: timerState.isRunning, isBreak: timerState.isBreak })
   }, [timerState.isRunning, timerState.isBreak, onSessionState])
 
-  // Handle automatic stop side effects
+  // Handle automatic stop side effects (all rounds completed)
   useEffect(() => {
     if (!timerState.isRunning && timerState.round === 0 && !timerState.hasSavedEntry && timerState.completedFocusTime > 0) {
 
       setError(null)
-      const runDuration = timerState.completedFocusTime + timerState.completedBreakTime;
 
       if (taskId !== 0) {
-        addEntries({ taskId, runDuration })
+        addEntries({
+          taskId,
+          focusDuration: timerState.completedFocusTime,
+          breakDuration: timerState.completedBreakTime,
+          completed: true
+        })
           .then(() => setTimerState(prev => ({ ...prev, hasSavedEntry: true })))
           .catch(() => setError('Failed to save session'))
       } else {
@@ -247,10 +251,13 @@ export default function Timer({ value, onProgressUpdate, onSessionState }: Timer
     if (!timerState.isRunning) return;
     if (intervalRef.current) clearInterval(intervalRef.current);
 
-    const runDuration = timerState.completedFocusTime + timerState.completedBreakTime
-
     if (taskId !== 0) {
-      addEntries({ taskId, runDuration })
+      addEntries({
+        taskId,
+        focusDuration: timerState.completedFocusTime,
+        breakDuration: timerState.completedBreakTime,
+        completed: false
+      })
         .then(() => setTimerState(prev => ({ ...prev, hasSavedEntry: true })))
         .catch(() => setError('Failed to save session'))
     } else {

@@ -20,9 +20,12 @@ export default function Dropdown({ options, selected, onSelect, label, onDelete 
     const [query, setQuery] = useState<string>('')
     const dropdownRef = useRef<HTMLDivElement>(null)
 
-    const filtered = options.filter(x =>
-        x.label.toLowerCase().includes(query.toLowerCase())
-    )
+    const filtered = options.filter(x => {
+        if (x && x.label) {
+            return x.label.toLowerCase().includes(query.toLowerCase())
+        }
+        return false
+    })
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
