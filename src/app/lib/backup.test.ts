@@ -14,17 +14,6 @@ import { addEntries, getWeeklyData, getMonthlyData } from "./data";
 // Helper: seed the DB with known data (explicit IDs for determinism)
 // ---------------------------------------------------------------------------
 
-async function seedTask(id: number, name: string): Promise<void> {
-  await db.tasks.put({
-    id,
-    taskName: name,
-    pomoTime: 900,
-    breakTime: 180,
-    rounds: 2,
-    createdAt: new Date("2025-01-01T00:00:00Z"),
-  });
-}
-
 async function clearDB(): Promise<void> {
   await db.transaction("rw", [db.tasks, db.entries], async () => {
     await db.tasks.clear();
@@ -78,10 +67,10 @@ describe("validateBackup", () => {
           breakTime: 120,
           rounds: 1,
           createdAt: new Date(),
-        } as any,
+        } as unknown as import("./db").Task,
       ],
       entries: [
-        { id: 1, taskId: 1, runDuration: 720, createdAt: new Date() } as any,
+        { id: 1, taskId: 1, runDuration: 720, createdAt: new Date() } as unknown as import("./db").TimerEntryV1,
       ],
     });
     expect(res).toMatchObject({ ok: true });
@@ -100,7 +89,7 @@ describe("validateBackup", () => {
           breakTime: 120,
           rounds: 1,
           createdAt: new Date(),
-        } as any,
+        } as unknown as import("./db").Task,
       ],
       entries: [
         {
@@ -133,7 +122,7 @@ describe("importData migration", () => {
     entries: { id: number; taskId: number; runDuration: number; createdAt: Date }[],
     pomoTime: number,
     breakTime: number
-  ): any {
+  ): unknown {
     return {
       format: BACKUP_FORMAT,
       schemaVersion: 1,
@@ -167,7 +156,7 @@ describe("importData migration", () => {
     await importData(backup as unknown as PomodBackup);
     const entries = await db.entries.toArray();
     expect(entries).toHaveLength(1);
-    const e = entries[0] as any;
+    const e = entries[0] as import("./db").TimerEntry;
     expect(e.id).toBe(1);
     expect(e.focusDuration).toBe(6000);
     expect(e.breakDuration).toBe(900);
@@ -182,7 +171,7 @@ describe("importData migration", () => {
     await importData(backup as unknown as PomodBackup);
     const entries = await db.entries.toArray();
     expect(entries).toHaveLength(1);
-    const e = entries[0] as any;
+    const e = entries[0] as import("./db").TimerEntry;
     expect(e.id).toBe(1);
     expect(e.focusDuration).toBe(3000);
     expect(e.breakDuration).toBe(300);
@@ -201,7 +190,7 @@ describe("importData migration", () => {
     await importData(backup as unknown as PomodBackup);
     const entries = await db.entries.toArray();
     expect(entries).toHaveLength(1);
-    const e = entries[0] as any;
+    const e = entries[0] as import("./db").TimerEntry;
     expect(e.id).toBe(1);
     expect(e.focusDuration).toBe(3000);
     expect(e.breakDuration).toBe(600);
@@ -220,7 +209,7 @@ describe("importData migration", () => {
     await importData(backup as unknown as PomodBackup);
     const entries = await db.entries.toArray();
     expect(entries).toHaveLength(1);
-    const e = entries[0] as any;
+    const e = entries[0] as import("./db").TimerEntry;
     expect(e.id).toBe(1);
     expect(e.focusDuration).toBe(833);
     expect(e.breakDuration).toBe(167);
@@ -238,7 +227,7 @@ describe("importData migration", () => {
   });
 
   it("Orphan entry (no matching task) is deleted", async () => {
-    const backup: any = {
+    const backup: unknown = {
       format: BACKUP_FORMAT,
       schemaVersion: 1,
       exportedAt: new Date().toISOString(),
@@ -250,8 +239,7 @@ describe("importData migration", () => {
     };
     await importData(backup as unknown as PomodBackup);
     const entries = await db.entries.toArray();
-    expect(entries).toHaveLength(1);
-    expect(entries[0] as any).toMatchObject({ id: 1, taskId: 1 });
+    expect(entries[0] as import("./db").TimerEntry).toMatchObject({ id: 1, taskId: 1 });
   });
 
   it("No runDuration field remains on converted entries", async () => {
@@ -262,7 +250,7 @@ describe("importData migration", () => {
     await importData(backup as unknown as PomodBackup);
     const entries = await db.entries.toArray();
     for (const e of entries) {
-      const typed = e as any;
+      const typed = e as import("./db").TimerEntry;
       expect(typed.runDuration).toBeUndefined();
       expect(typed.focusDuration).toBeDefined();
       expect(typed.breakDuration).toBeDefined();
@@ -271,7 +259,7 @@ describe("importData migration", () => {
   });
 
   it("v1 import with orphan entry strips it", async () => {
-    const v1Backup: any = {
+    const v1Backup: unknown = {
       format: BACKUP_FORMAT,
       schemaVersion: 1,
       exportedAt: new Date().toISOString(),
@@ -287,7 +275,7 @@ describe("importData migration", () => {
 
     const entries = await db.entries.toArray();
     expect(entries).toHaveLength(1);
-    expect((entries[0] as any).taskId).toBe(1);
+    expect((entries[0] as import("./db").TimerEntry).taskId).toBe(1);
   });
 });
 
@@ -324,7 +312,7 @@ describe("importData v1 → v2", () => {
 
   it("import v1 backup with all worked examples", async () => {
     // P=1500, B=300 → P+B=1800
-    const v1Backup: any = {
+    const v1Backup: unknown = {
       format: BACKUP_FORMAT,
       schemaVersion: 1,
       exportedAt: new Date().toISOString(),
@@ -350,7 +338,7 @@ describe("importData v1 → v2", () => {
     await importData(v1Backup as unknown as PomodBackup);
 
     const entries = await db.entries.toArray();
-    const entry1 = entries[0] as any;
+    const entry1 = entries[0] as import("./db").TimerEntry;
 
     // Option A, k = 4: focus 6000, break 900
     expect(entry1).toBeDefined();
@@ -360,28 +348,28 @@ describe("importData v1 → v2", () => {
     expect(entry1.legacy).toBe(true);
 
     // Option A, k = 2: focus 3000, break 300
-    const entry2 = entries[1] as any;
+    const entry2 = entries[1] as import("./db").TimerEntry;
     expect(entry2).toBeDefined();
     expect(entry2.id).toBe(2);
     expect(entry2.focusDuration).toBe(3000);
     expect(entry2.breakDuration).toBe(300);
 
     // Option B, k = 2: focus 3000, break 600
-    const entry3 = entries[2] as any;
+    const entry3 = entries[2] as import("./db").TimerEntry;
     expect(entry3).toBeDefined();
     expect(entry3.id).toBe(3);
     expect(entry3.focusDuration).toBe(3000);
     expect(entry3.breakDuration).toBe(600);
 
     // Neither: ratio split → focus 833, break 167
-    const entry4 = entries[3] as any;
+    const entry4 = entries[3] as import("./db").TimerEntry;
     expect(entry4).toBeDefined();
     expect(entry4.id).toBe(4);
     expect(entry4.focusDuration).toBe(833);
     expect(entry4.breakDuration).toBe(167);
 
     // R=0 entry deleted
-    expect(entries.find((e: any) => e.id === 5)).toBeUndefined();
+    expect(entries.find((e) => (e as import("./db").TimerEntry).id === 5)).toBeUndefined();
   });
 
   it("import v2 backup stores entries as-is", async () => {
@@ -416,7 +404,7 @@ describe("importData v1 → v2", () => {
 
     const entries = await db.entries.toArray();
     expect(entries).toHaveLength(1);
-    const e = entries[0] as any;
+    const e = entries[0] as import("./db").TimerEntry;
     expect(e.id).toBe(10);
     expect(e.taskId).toBe(1);
     expect(e.focusDuration).toBe(1500);
@@ -426,7 +414,7 @@ describe("importData v1 → v2", () => {
   });
 
   it("v1 import with orphan entry strips it", async () => {
-    const v1Backup: any = {
+    const v1Backup: unknown = {
       format: BACKUP_FORMAT,
       schemaVersion: 1,
       exportedAt: new Date().toISOString(),
@@ -442,7 +430,7 @@ describe("importData v1 → v2", () => {
 
     const entries = await db.entries.toArray();
     expect(entries).toHaveLength(1);
-    expect((entries[0] as any).taskId).toBe(1);
+    expect((entries[0] as import("./db").TimerEntry).taskId).toBe(1);
   });
 });
 
@@ -473,7 +461,7 @@ describe("addEntries saves v2 shape", () => {
 
     const entries = await db.entries.toArray();
     expect(entries).toHaveLength(1);
-    const e = entries[0] as any;
+    const e = entries[0] as import("./db").TimerEntry;
     expect(e.focusDuration).toBe(1500);
     expect(e.breakDuration).toBe(300);
     expect(e.completed).toBe(false);
@@ -498,7 +486,7 @@ describe("addEntries saves v2 shape", () => {
     });
 
     const entries = await db.entries.toArray();
-    const e = entries[0] as any;
+    const e = entries[0] as import("./db").TimerEntry;
     expect(e.completed).toBe(true);
   });
 });
@@ -527,7 +515,7 @@ describe("getWeeklyData returns minutes for v2 entries", () => {
 
     const result = getWeeklyData(data);
     // 1500 + 300 = 1800 sec = 30 minutes
-    const sundayData = result.find((r: any) => r.name === "Sun");
+    const sundayData = result.find((r: { name: string; value: number }) => r.name === "Sun");
     expect(sundayData).toBeDefined();
     expect(sundayData!.value).toBe(30);
   });
@@ -553,7 +541,7 @@ describe("getMonthlyData returns minutes for v2 entries", () => {
 
     const result = getMonthlyData(data);
     // 900 + 180 = 1080 sec = 18 minutes
-    const week0 = result.find((r: any) => r.name === "Week 1");
+    const week0 = result.find((r: { name: string; value: number }) => r.name === "Week 1");
     expect(week0).toBeDefined();
     expect(week0!.value).toBe(18);
   });

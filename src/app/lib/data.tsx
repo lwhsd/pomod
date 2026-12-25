@@ -1,4 +1,4 @@
-import { db, Task, TimerEntry, TaskV1, TimerEntryV1 } from "@/app/lib/db";
+import { db, Task, TimerEntry, TimerEntryV1 } from "@/app/lib/db";
 
 // ---------------------------------------------------------------------------
 // Public helpers – all work with the v2 shape

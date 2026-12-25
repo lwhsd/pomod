@@ -69,7 +69,7 @@ class PomodDB extends Dexie {
     // v2 upgrade: new fields + corrected indexes
     this.version(2).upgrade(async (transaction: Transaction) => {
       // Access the old database before the upgrade
-      const oldDb = (transaction as any).db;
+      const oldDb = (transaction as unknown as { db: PomodDB }).db;
 
       // 2a. tasks - add archivedAt index
       const oldTasks = await oldDb.tasks.toArray();
@@ -94,16 +94,18 @@ class PomodDB extends Dexie {
 
       // Clear old data first, then write fresh v2 data
       await oldDb.tasks.clear();
-      await oldDb.tasks.put(tasksV2);
+      for (const task of tasksV2) {
+        await oldDb.tasks.put(task);
+      }
 
       // 2b. entries - convert runDuration -> focusDuration + breakDuration
       const oldEntries = await oldDb.entries.toArray();
       const entriesV2: TimerEntry[] = [];
 
       for (const e of oldEntries) {
-        const taskId = (e as any).taskId as number;
+        const taskId = (e as TimerEntryV1).taskId as number;
         const createdAt = e.createdAt as unknown as string | number | Date;
-        const runDuration = (e as any).runDuration as unknown as number;
+        const runDuration = (e as TimerEntryV1).runDuration as number;
 
         // Rule 0: skip zero-length entries
         if (runDuration === 0) continue;
